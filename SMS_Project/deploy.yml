@@ -1,0 +1,37 @@
+---
+- name: Deploy Student Management System
+  hosts: localhost
+  become: yes
+
+  tasks:
+    - name: Install Java 11
+      apt:
+        name: openjdk-11-jdk
+        state: present
+        update_cache: yes
+
+    - name: Install Docker
+      apt:
+        name: docker.io
+        state: present
+
+    - name: Start Docker service
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Pull SMS Docker image
+      docker_image:
+        name: student-management-system
+        tag: latest
+        source: pull
+
+    - name: Run SMS container
+      docker_container:
+        name: sms-app
+        image: student-management-system:latest
+        state: started
+        restart_policy: always
+        ports:
+          - "8080:8080"
